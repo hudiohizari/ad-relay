@@ -62,6 +62,15 @@ consent form also looks for your AdMob app id in the manifest:
     android:value="ca-app-pub-0000000000000000~0000000000" />
 ```
 
+Set `android:forceDarkAllowed` to `false` in the theme of your Activity. Otherwise phones with a forced dark mode, such as Xiaomi's, repaint
+text in the game and on the link cards, and the "Ad" label can become unreadable:
+
+```xml
+<style name="MyGame" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+</style>
+```
+
 ## Set up
 
 Once, in `Application.onCreate`. The library has to see your first Activity open.

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -37,6 +38,8 @@ internal class AndroidHost(private val app: Application, private val debug: Bool
 
     /** Activities that can be seen, those of the ad networks included, so that an ad over the game is not taken for the player leaving. */
     private val started = mutableSetOf<Activity>()
+
+    private var toldOfRepaint = false
 
     override val phone = Phone("android", app.packageName)
     override val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -69,6 +72,10 @@ internal class AndroidHost(private val app: Application, private val debug: Bool
     }
 
     override fun openPage(screen: Screen, page: PageSession) {
+        if (debug && !toldOfRepaint && screen.mayBeRepainted()) {
+            toldOfRepaint = true
+            warn(listOf("the theme of ${screen.javaClass.simpleName} has to set android:forceDarkAllowed to false, or some phones in dark mode make the ad label unreadable"))
+        }
         AdPageActivity.next = page
         val upright = when (page.plan.settings.orientation) {
             PageOrientation.AsGame -> screen.requestedOrientation
@@ -155,4 +162,14 @@ internal class AndroidHost(private val app: Application, private val debug: Bool
             hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
+}
+
+/**
+ * Xiaomi's forced dark mode marks the canvases of a screen that allows it. Compose takes used ones, so the marks then repaint text on the
+ * page of the link cards too, whatever its own theme says.
+ */
+internal fun Activity.mayBeRepainted(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val set = theme.obtainStyledAttributes(intArrayOf(android.R.attr.forceDarkAllowed))
+    return set.getBoolean(0, true).also { set.recycle() }
 }
