@@ -431,7 +431,9 @@ internal class AdEngine(
         }
 
         /** An ad that was given to the screen, and what it reports. */
-        private inner class Presented(private val name: String, private val ad: LoadedAd, val over: Screen) : AdEvents {
+        private inner class Presented(private val name: String, ad: LoadedAd, val over: Screen) : AdEvents {
+            /** Only while it is up: an ad made in Swift holds on to this object, and the two would keep each other for good. */
+            private var ad: LoadedAd? = ad
             var onScreen = false
                 private set
             private var gone = false
@@ -439,6 +441,7 @@ internal class AdEngine(
             /** Should it never report back, the game must not wait forever. Nothing else is tried, or two ads could open. */
             private val watchdog = host.after(NO_REPORT_MS) {
                 gone = true
+                this.ad = null
                 report("ad_show_failed", name, "reason" to "no_report")
                 finish(if (away) Outcome.Left else Outcome.None)
             }
@@ -471,6 +474,7 @@ internal class AdEngine(
             override fun dismissed() = host.onMain {
                 if (closed) return@onMain
                 closed = true
+                this.ad = null
                 watchdog.cancel()
                 report(if (type == AdType.Rewarded && !earned) "ad_closed_early" else "ad_closed", name)
                 finish(Outcome.Shown)
@@ -481,6 +485,7 @@ internal class AdEngine(
             override fun failed(reason: String) = host.onMain {
                 if (gone || closed) return@onMain
                 gone = true
+                this.ad = null
                 watchdog.cancel()
                 report("ad_show_failed", name, "reason" to reason)
                 if (onScreen) return@onMain finish(Outcome.Shown)
