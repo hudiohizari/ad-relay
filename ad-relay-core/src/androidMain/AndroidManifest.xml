@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application>
+        <!-- The page keeps its own time, so a change of the phone is handled in place. -->
+        <activity
+            android:name="dev.hizari.adrelay.AdPageActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|fontWeightAdjustment|locale|layoutDirection|colorMode|touchscreen|mcc|mnc"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/AdRelayPage" />
+    </application>
+
+</manifest>
