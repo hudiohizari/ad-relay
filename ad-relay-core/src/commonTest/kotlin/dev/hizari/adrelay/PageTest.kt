@@ -1,0 +1,167 @@
+package dev.hizari.adrelay
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class PageTest {
+    private val links = """{"interstitial":["links"],"rewarded":["links"],$GAMES}"""
+
+    @Test
+    fun thePageAfterARoundCanBeClosedAfterFiveSecondsOnScreen() {
+        val rig = Rig(rules = listOf(links))
+        val show = rig.interstitial()
+        val page = rig.host.pages.single()
+        assertEquals(5, page.secondsLeft)
+        page.tick(4_900)
+        assertEquals(1, page.secondsLeft)
+        page.close()
+        assertFalse(page.over, "neither the button nor Back closes it yet")
+        page.tick(100)
+        assertEquals(0, page.secondsLeft)
+        assertTrue(page.canClose)
+        page.close()
+        page.close()
+        page.ended()
+        assertEquals(listOf("Shown", "next"), show.log)
+        assertEquals(1, rig.count("ad_closed"))
+    }
+
+    @Test
+    fun aRewardPageGivesItsRewardWithoutATapAndCanBeClosedFromTheStart() {
+        val rig = Rig(rules = listOf(links))
+        val show = rig.rewarded()
+        rig.host.pages.single().apply {
+            assertTrue(canClose)
+            tick(4_999)
+            assertTrue(show.log.isEmpty())
+            tick(1)
+            assertTrue(earned)
+            tick(100)
+            assertEquals(listOf("reward"), show.log)
+            close()
+        }
+        assertEquals(listOf("reward", "Shown"), show.log)
+
+        val early = rig.rewarded()
+        rig.host.pages.last().close()
+        assertEquals(listOf("Shown"), early.log)
+        assertEquals(1, rig.count("ad_closed_early"))
+    }
+
+    @Test
+    fun aRewardWithoutAWaitIsEarnedAtOnce() {
+        val rig = Rig(rules = listOf(links, """{"times":{"rewardAfter":0}}"""))
+        assertEquals(listOf("reward"), rig.rewarded().log)
+    }
+
+    @Test
+    fun aTapOpensTheLinkButNotInTheFirstSecond() {
+        val rig = Rig(rules = listOf(links))
+        rig.interstitial()
+        val page = rig.host.pages.single()
+        page.tick(999)
+        page.tapped(page.cards[1])
+        assertTrue(rig.host.links.isEmpty())
+        page.tick(1)
+        page.tapped(page.cards[1])
+        assertEquals(listOf("https://play.google.com/store/apps/details?id=b"), rig.host.links)
+        assertEquals(mapOf("source" to "links", "type" to "interstitial", "place" to "round_end", "id" to "b", "position" to 2), rig.events.last().second)
+        assertEquals(listOf("ad_shown", "link_shown", "link_shown", "link_click"), rig.events.map { it.first })
+        page.tick(5_000)
+        page.close()
+        page.tapped(page.cards[0])
+        assertEquals(1, rig.host.links.size)
+    }
+
+    @Test
+    fun theGameCanOpenTheLinkItself() {
+        val rig = Rig(rules = listOf(links))
+        val opened = mutableListOf<String>()
+        rig.ads.configure { openLink = { opened += it } }
+        rig.interstitial()
+        rig.host.pages.single().apply { tick(1_000); tapped(cards[0]) }
+        assertEquals(1, opened.size)
+        assertTrue(rig.host.links.isEmpty())
+    }
+
+    @Test
+    fun theSheetBehindTheLabelStopsTheTimeAndReportsACard() {
+        val rig = Rig(rules = listOf(links))
+        val reported = mutableListOf<String>()
+        rig.interstitial()
+        rig.host.pages.single().apply { ask(); assertFalse(asking, "off by default on Android"); ended() }
+        rig.ads.configure { report = true; onReport = { reported += it.id } }
+        rig.interstitial()
+        rig.host.pages.last().apply {
+            ask()
+            assertTrue(asking)
+            tick(10_000)
+            assertEquals(5, secondsLeft)
+            answerAsk(cards[0])
+            assertFalse(asking)
+            tick(5_000)
+            assertTrue(canClose)
+        }
+        assertEquals(1, reported.size)
+        assertEquals(1, rig.count("link_report"))
+    }
+
+    @Test
+    fun theWayBackClosesTheSheetBeforeThePage() {
+        val rig = Rig(rules = listOf(links))
+        rig.ads.configure { report = true }
+        rig.rewarded()
+        rig.host.pages.single().apply {
+            ask()
+            back()
+            assertFalse(asking || over)
+            back()
+            assertTrue(over)
+        }
+    }
+
+    @Test
+    fun turningThePhoneDoesNotOpenThePageAgain() {
+        val rig = Rig(rules = listOf(links))
+        rig.interstitial()
+        rig.host.pages.single().opened()
+        assertEquals(1, rig.count("ad_shown"))
+        assertEquals(2, rig.count("link_shown"))
+    }
+
+    @Test
+    fun textsHoldTheirNumbersAndTheCardsTheirWords() {
+        val cards = """"cards":{"g":[{"title":{"id":"Lagu"},"url":"https://youtu.be/x","note":{"en":"n"}},{"title":"B","url":"https://b.example","button":"Go"}]}"""
+        val rig = Rig(rules = listOf("""{"interstitial":["links"],"rewarded":["links"],"texts":{"wait":"{reward} in {seconds} s","reward":"Three lives"},$cards}"""))
+        rig.interstitial()
+        rig.host.pages.single().apply {
+            assertEquals("Three lives in 5 s", texts.wait)
+            assertEquals("Can be closed in 5", texts.closeIn)
+            tick(2_000)
+            assertEquals("Can be closed in 3", texts.closeIn)
+            assertTrue(texts.waitSaysSeconds)
+            assertEquals(listOf("Lagu", "B"), this.cards.map { it.title }, "a title in neither language takes the first one")
+            assertEquals(listOf("Watch", "Go"), this.cards.map { it.button })
+            assertEquals(listOf("n", ""), this.cards.map { it.note })
+        }
+    }
+
+    @Test
+    fun cardsFillThePageAndNoneGetsLowerThanItCanBeRead() {
+        for (kind in LayoutKind.entries) for (count in 1..5) for ((width, height) in listOf(380f to 759f, 328f to 480f, 883f to 260f, 640f to 1000f, 300f to 100f)) for (scale in listOf(1f, 1.6f)) {
+            val arrangement = arrange(count, width, height, kind, 12f, scale)
+            val what = "$kind, $count cards in $width x $height"
+            assertEquals(count, arrangement.spots.size, what)
+            for ((index, spot) in arrangement.spots.withIndex()) {
+                assertTrue(spot.x >= 0 && spot.x + spot.width <= width + .01f, what)
+                assertTrue(spot.y >= 0 && spot.y + spot.height <= maxOf(height, arrangement.height) + .01f, what)
+                assertTrue(spot.height >= 96 * scale, what)
+                assertTrue(arrange(count, width, height, kind, 12f, scale, notes = true).spots[index].height >= 114 * scale, "$what with small print")
+                val next = arrangement.spots.getOrNull(index + 1) ?: continue
+                assertTrue(next.y >= spot.y + spot.height + 11.99f || next.x >= spot.x + spot.width + 11.99f, "$what: cards need space between them")
+            }
+        }
+    }
+}
