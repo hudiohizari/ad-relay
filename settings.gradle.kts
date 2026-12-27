@@ -38,3 +38,4 @@ dependencyResolutionManagement {
 include(":ad-relay-core")
 include(":ad-relay-admob")
 include(":ad-relay-yandex")
+include(":sample")
