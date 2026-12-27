@@ -1,5 +1,8 @@
 package dev.hizari.adrelay
 
+import kotlin.experimental.ExperimentalObjCName
+import kotlin.native.ObjCName
+
 /** What an ad opens over: the Activity on Android, the view controller on iOS. */
 public expect open class Screen
 
@@ -55,7 +58,9 @@ public interface AdUnits {
     public fun unit(type: AdType, place: String): String
 }
 
-/** A consent form. A source that brings one implements this too, and the library finds it. */
+/** A consent form. A source that brings one implements this too, and the library finds it. In Swift it is `AdConsentForm`: Google has a `ConsentForm` there. */
+@OptIn(ExperimentalObjCName::class)
+@ObjCName(swiftName = "AdConsentForm")
 public interface ConsentForm {
     /** Whether the law where the player is asks for consent, or that is still being found out. Sources that do not implement [ReadsConsent] stay out then. */
     public val needed: Boolean
