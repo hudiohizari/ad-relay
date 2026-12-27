@@ -51,7 +51,8 @@ dependencies {
 }
 ```
 
-In a multiplatform project the core goes into `commonMain` and the networks into `androidMain`. Keep all of them at the same version.
+In a multiplatform project the core goes into `commonMain` and the networks into `androidMain`. Keep all of them at the same version. For iOS, see
+[On iPhone](#on-iphone).
 
 `ad-relay-admob` uses Google's Next-Gen SDK, which cannot be in one app with the classic `play-services-ads`: remove that line. Google's
 consent form also looks for your AdMob app id in the manifest:
@@ -114,6 +115,54 @@ No ad SDK starts and no consent form opens before the rules are there. After `ru
 the next show.
 
 Use test ids while you build: `AdMob.TEST_APP_ID`, `AdMob.TEST_INTERSTITIAL`, `AdMob.TEST_REWARDED`, `Yandex.TEST_INTERSTITIAL`, `Yandex.TEST_REWARDED`.
+
+## On iPhone
+
+The rules, the link cards and every call below are the same. The networks are two Swift files, because their SDKs come as Swift packages.
+
+1. Hand the core on to Swift: `api("dev.hizari:ad-relay-core:0.1.0")` in `commonMain`, and `export("dev.hizari:ad-relay-core:0.1.0")` in the
+   `framework { }` block of your iOS targets.
+2. Copy [AdMob.swift](ios/AdMob.swift) and [Yandex.swift](ios/Yandex.swift), or the one you want, into your app. If your framework is not called
+   `Shared`, change the name in the import.
+3. In Xcode, add the packages and `-ObjC` to Other Linker Flags:
+   - AdMob: `https://github.com/googleads/swift-package-manager-google-mobile-ads` and
+     `https://github.com/googleads/swift-package-manager-google-user-messaging-platform`
+   - Yandex: `https://github.com/yandexmobile/yandex-ads-sdk-ios`
+4. In Info.plist, set `GADApplicationIdentifier` to your AdMob app id for iOS, or the app ends as Google's SDK starts. Add the `SKAdNetworkItems` of
+   [Google](https://developers.google.com/admob/ios/3p-skadnetworks), and `zq492l623r.skadnetwork` for Yandex.
+   The [sample](sample-ios/sample/Info.plist) has them.
+5. In your PrivacyInfo.xcprivacy, name what the library uses: `NSPrivacyAccessedAPICategoryUserDefaults` with the reason `CA92.1`, for the cards a
+   player has seen, and `NSPrivacyAccessedAPICategorySystemBootTime` with `35F9.1`, for the timers.
+
+Swift makes the networks, and your shared Kotlin the ads. Once for the app, so in a `static let`: SwiftUI may ask for the screen again.
+
+```swift
+struct Game: UIViewControllerRepresentable {
+    private static let screen = MainViewControllerKt.MainViewController(sources: [
+        AdMob(interstitial: "ca-app-pub-.../...", rewarded: "ca-app-pub-.../..."),
+        Yandex(interstitial: "R-M-...", rewarded: "R-M-..."),
+    ])
+
+    func makeUIViewController(context: Context) -> UIViewController { Self.screen }
+
+    func updateUIViewController(_ screen: UIViewController, context: Context) {}
+}
+```
+
+```kotlin
+fun MainViewController(sources: List<AdSource>): UIViewController {
+    val ads = Ads(sources, rules = ::fetchRules)
+    return ComposeUIViewController { MyGame(ads) }
+}
+```
+
+- A link to Google Play never shows on an iPhone. Give such a card an address for each phone.
+- A tap on the ad label opens a way to report the ad, which Apple asks for. `onReport` gets the card, and `report = false` turns it off.
+- `orientation` can only choose among the directions in your Info.plist or, if it names any, your app delegate. If your scene delegate narrows them, as it
+  can from iOS 27 on, leave `orientation` out.
+- When you close a screen of your own, show the ad in the completion of `dismiss`. iOS opens nothing over a screen that is still closing.
+- The library is made for an app with one window. For iPad, keep `UIApplicationSupportsMultipleScenes` at `false`.
+- The library does not ask for permission to track. If your app does, ask before `Ads(...)`.
 
 ## Show an ad
 
@@ -306,7 +355,7 @@ language = settings.language // in the same `configure` block; null follows the 
 | `wait`, `earned` | Reward in, Reward earned | On a reward page |
 | `reward` | reward | The name of your reward, for `{reward}` in any other text |
 | `close`, `closeIn` | Close, Can be closed in {seconds} | For screen readers |
-| `why`, `report` | Shown because of your country, Report this ad | Behind the ad label, with `report = true` |
+| `why`, `report` | Shown because of your country, Report this ad | Behind the ad label: on iPhone, or with `report = true` |
 
 Card titles, buttons and notes take one text or one per language too.
 
@@ -341,7 +390,8 @@ class MyNetwork : AdSource {
 }
 ```
 
-Implement `AdUnits` too if it has an ad id per place, and `ConsentForm` if it brings a consent form.
+Implement `AdUnits` too if it has an ad id per place, and `ConsentForm` if it brings a consent form. A Swift class can do all of it; `ConsentForm` is
+`AdConsentForm` there.
 
 ## What you cannot switch off
 
@@ -388,6 +438,8 @@ The [sample](sample) has test ads, a switch for the country and one for the lang
 ```bash
 ./gradlew :sample:installDebug
 ```
+
+For iPhone, open [sample-ios/sample.xcodeproj](sample-ios) in Xcode and run it on a simulator. For a phone, choose your team first.
 
 Run the tests, which also save every page as a picture in `ad-relay-core/build/pages`:
 
