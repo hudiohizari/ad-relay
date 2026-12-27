@@ -26,6 +26,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.sampleShared)
     implementation(projects.adRelayAdmob)
     implementation(projects.adRelayYandex)
     implementation(libs.androidx.activity.compose)
