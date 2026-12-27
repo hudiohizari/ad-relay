@@ -33,6 +33,12 @@ internal interface Host {
     /** Runs at once when already on the main thread. */
     fun onMain(run: () -> Unit)
     fun openPage(screen: Screen, page: PageSession)
+
+    /** Takes [page] away. [closed] runs once the game can open something else. */
+    fun closePage(page: PageSession, closed: () -> Unit)
+
+    /** [screen] has an ad over it for as long as [still] says so. A phone that does not tell when the ad is gone looks for itself. */
+    fun covered(screen: Screen, still: () -> Boolean) = Unit
     fun openLink(url: String)
     suspend fun picture(url: String): ImageBitmap?
     fun log(message: String)

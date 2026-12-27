@@ -29,6 +29,21 @@ class PageTest {
     }
 
     @Test
+    fun theGameGoesOnOnlyWhenThePageIsGone() {
+        val rig = Rig(rules = listOf(links))
+        rig.host.closesAtOnce = false
+        val show = rig.interstitial()
+        rig.host.pages.single().apply {
+            tick(5_000)
+            close()
+            assertTrue(over)
+        }
+        assertTrue(show.log.isEmpty() && rig.ads.showing, "it still slides away, and nothing else could open")
+        rig.host.closing!!()
+        assertEquals(listOf("Shown", "next"), show.log)
+    }
+
+    @Test
     fun aRewardPageGivesItsRewardWithoutATapAndCanBeClosedFromTheStart() {
         val rig = Rig(rules = listOf(links))
         val show = rig.rewarded()

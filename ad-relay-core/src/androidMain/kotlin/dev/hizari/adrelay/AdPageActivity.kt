@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.luminance
 
 /** The screen of the link cards. The game pauses under it, as it does under any other ad. */
 internal class AdPageActivity : ComponentActivity() {
@@ -28,8 +27,7 @@ internal class AdPageActivity : ComponentActivity() {
             return
         }
         requestedOrientation = intent.getIntExtra(ORIENTATION, ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
-        val darkIcons = page.plan.settings.darkStatusIcons ?: (page.look.colors.onPage.luminance() < .5f)
-        val bars = if (darkIcons) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
+        val bars = if (page.darkStatusIcons) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         onBackPressedDispatcher.addCallback(this) { page.back() }
         setContent {

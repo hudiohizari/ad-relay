@@ -72,6 +72,18 @@ internal class FakeHost : Host {
         if (drawsPages) page.opened()
     }
 
+    /** What waits for the page to be gone, when [closesAtOnce] is false. */
+    var closing: (() -> Unit)? = null
+    var closesAtOnce = true
+
+    override fun closePage(page: PageSession, closed: () -> Unit) = if (closesAtOnce) closed() else closing = closed
+
+    val covered = mutableListOf<Pair<Screen, () -> Boolean>>()
+
+    override fun covered(screen: Screen, still: () -> Boolean) {
+        covered += screen to still
+    }
+
     override fun openLink(url: String) {
         links += url
     }

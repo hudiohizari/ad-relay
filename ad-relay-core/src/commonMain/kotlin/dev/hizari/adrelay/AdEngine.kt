@@ -380,7 +380,7 @@ internal class AdEngine(
         fun resumed(screen: Screen) {
             away = false
             val shown = up ?: return
-            if (shown.onScreen && screen::class == shown.over::class) shown.gameIsBack(screen)
+            if (shown.onScreen && sameScreen(screen, shown.over)) shown.gameIsBack(screen)
         }
 
         fun left() {
@@ -447,6 +447,7 @@ internal class AdEngine(
                 if (onScreen) return@onMain
                 onScreen = true
                 watchdog.cancel()
+                host.covered(over) { !done }
                 report("ad_shown", name, *if (done) arrayOf("late" to 1) else emptyArray())
                 if (current === this@Attempt) {
                     loading = null
@@ -494,7 +495,7 @@ internal class AdEngine(
              * made anew under the ad, as when the phone turns, is in front only for a moment.
              */
             fun gameIsBack(screen: Screen) {
-                host.after(UNREPORTED_CLOSE_MS) { if (!done && host.screen === screen) dismissed() }
+                host.after(UNREPORTED_CLOSE_MS) { if (!done && host.screen == screen) dismissed() }
             }
         }
     }

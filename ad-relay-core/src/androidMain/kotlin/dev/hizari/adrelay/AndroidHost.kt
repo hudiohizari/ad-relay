@@ -85,6 +85,9 @@ internal class AndroidHost(private val app: Application, private val debug: Bool
         screen.startActivity(Intent(screen, AdPageActivity::class.java).putExtra(AdPageActivity.ORIENTATION, upright))
     }
 
+    /** Its Activity ends by itself, and Android lets another one open over it meanwhile. */
+    override fun closePage(page: PageSession, closed: () -> Unit) = closed()
+
     override fun openLink(url: String) {
         try {
             app.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

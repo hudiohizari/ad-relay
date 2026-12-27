@@ -3,6 +3,9 @@ package dev.hizari.adrelay
 /** What an ad opens over: the Activity on Android, the view controller on iOS. */
 public expect open class Screen
 
+/** Whether [now] is the screen that [before] was, perhaps made anew since. */
+internal expect fun sameScreen(now: Screen, before: Screen): Boolean
+
 /** An ad network. Implement it to add one of your own; its [name] is what the rules call it. */
 public interface AdSource {
     /** The name in the rules, such as `admob`. */

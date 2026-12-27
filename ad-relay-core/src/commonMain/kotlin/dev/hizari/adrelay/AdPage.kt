@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 
 /** The page of link cards that is on screen, for a page, card or top row of your own. Its values are Compose state. */
@@ -131,6 +132,7 @@ internal class PageSession(
         private set
     val offersReport = plan.settings.report ?: host.offersReport
     val titleFont get() = host.titleFont
+    val darkStatusIcons get() = plan.settings.darkStatusIcons ?: (look.colors.onPage.luminance() < .5f)
 
     val label = OnScreen()
     val closeButton = OnScreen()
@@ -168,7 +170,7 @@ internal class PageSession(
     override fun close() {
         if (!canClose || over) return
         over = true
-        events?.dismissed()
+        host.closePage(this) { events?.dismissed() }
     }
 
     /** The phone's own way back. */

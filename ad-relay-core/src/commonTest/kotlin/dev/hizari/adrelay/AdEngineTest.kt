@@ -337,6 +337,20 @@ class AdEngineTest {
     }
 
     @Test
+    fun thePhoneIsToldWhichScreenAnAdLiesOver() {
+        val rig = Rig(admob)
+        rig.interstitial()
+        val ad = admob.fill()
+        assertTrue(rig.host.covered.isEmpty())
+        ad.events!!.showed()
+        ad.events!!.showed()
+        val (screen, still) = rig.host.covered.single()
+        assertTrue(screen === rig.host.game && still())
+        ad.events!!.dismissed()
+        assertFalse(still())
+    }
+
+    @Test
     fun aGameThatIsMadeAnewUnderAnAdDoesNotEndIt() {
         val rig = Rig(admob)
         val show = rig.interstitial()
