@@ -209,6 +209,89 @@ class RulesTest {
         }
     }
 
+    // Texts
+
+    @Test
+    fun aTextFollowsThePlayersLanguageThroughTheLayers() {
+        fun button(language: String, fireBase: String, code: Words? = null) =
+            plan("""{"texts":{"button":$fireBase}}""", language = language) { texts.button = code }.texts["button"]
+        val both = """{"en":"Play","id":"Main"}"""
+        assertEquals(listOf("Play", "Main", "Main"), listOf("en", "id", "in").map { button(it, both, words("Open it")) })
+        assertEquals("Play", button("ru", both, words("Open it")), "one text for all gives way to English from a stronger layer")
+        assertEquals("Открыть", button("ru", both), "the built-in Russian comes before a stronger English")
+        assertEquals("Open", button("id", "\"Open\"", words("en" to "Go", "id" to "Ayo")), "one text for all is every language")
+        assertEquals("Play", button("vi", both), "English for a language that has no text anywhere")
+        assertEquals("Abrir", button("pt-BR", """{"en":"Open","pt":"Abrir"}"""))
+        assertEquals("Abra", button("pt_BR", """{"pt":"Abrir","pt-br":"Abra"}"""))
+        assertEquals("Open", button("en-GB", """{"id":"Main"}"""))
+    }
+
+    @Test
+    fun everyLanguageHasEveryTextOfItsOwn() {
+        assertEquals(setOf("en", "id", "es", "pt", "fr", "de", "it", "ru", "nl", "tr", "pl", "ja", "ko", "zh"), BUILT_IN_LANGUAGES)
+        for ((key, words) in BUILT_IN_TEXTS) {
+            if (key == "heading" || key == "note") continue
+            assertEquals(BUILT_IN_LANGUAGES, words.by.keys, key)
+            for ((language, text) in words.by) {
+                assertEquals(text.trim(), text)
+                assertTrue(text.isNotEmpty(), "$key in $language")
+                assertEquals(key == "closeIn", "{seconds}" in text, "$key in $language")
+                // Only two languages that share a word may share a text.
+                if (language != "en") assertTrue(text != words.by["en"], "$key in $language is English")
+            }
+        }
+    }
+
+    @Test
+    fun aPhonesLanguageFindsItsTextsHoweverItIsWritten() {
+        fun label(language: String) = plan("{}", language = language).texts["label"]
+        val expected = mapOf(
+            "in-ID" to "Iklan", "id-ID-u-fw-mon" to "Iklan", "in_ID" to "Iklan", "pt-PT" to "Anúncio", "es-419" to "Anuncio", "de-AT-u-mu-celsius" to "Anzeige",
+            "zh" to "广告", "zh-CN" to "广告", "zh-Hans-CN" to "广告", "zh-Hans-HK" to "广告", "zh_CN_#Hans" to "广告",
+            "zh-TW" to "Ad", "zh-Hant-TW" to "Ad", "zh-HK" to "Ad", "zh_TW_#Hant" to "Ad", "vi-VN" to "Ad", "" to "Ad",
+        )
+        assertEquals(expected, expected.keys.associateWith(::label))
+    }
+
+    @Test
+    fun aTextCanBeChangedForOneLanguageOrAddedForANewOne() {
+        fun button(language: String, text: String = "{}", settle: AdSettings.() -> Unit = {}) = plan(text, language = language, settle = settle).texts["button"]
+        val french = """{"texts":{"button":{"fr":"Jouer"}}}"""
+        assertEquals(listOf("Jouer", "Öffnen", "Open"), listOf("fr-CA", "de", "en").map { button(it, french) })
+        val more: AdSettings.() -> Unit = { texts.button = words("th" to "เล่น", "zh-TW" to "開啟", "nb" to "Åpne", "pt-BR" to "Jogar") }
+        assertEquals(
+            listOf("เล่น", "開啟", "打开", "Åpne", "Jogar", "Jogar", "Abrir", "Ouvrir"),
+            listOf("th-TH", "zh-Hant-HK", "zh-Hans-CN", "nb-NO", "pt-BR", "pt-BR-u-mu-celsius", "pt-PT", "fr").map { button(it, settle = more) },
+        )
+        assertEquals("Jouer", button("fr", french) { texts.button = words("fr" to "Lancer") }, "the rules win over code")
+        val american = """{"texts":{"button":{"en-US":"Play","es-419":"Jugar"}}}"""
+        assertEquals(listOf("Play", "Play", "Play", "Ouvrir"), listOf("en-US", "en-GB", "vi", "fr").map { button(it, american) }, "any English is English")
+        assertEquals(listOf("Jugar", "Jugar", "Abrir", "Abrir"), listOf("es-MX", "es-419", "es-ES", "es").map { button(it, american) })
+        assertEquals("Lancer", button("fr", french) { locked { texts.button = words("fr" to "Lancer") } })
+    }
+
+    @Test
+    fun theLanguageItselfCanBeChosen() {
+        fun close(text: String, place: String = "p", settle: AdSettings.() -> Unit = {}) = plan(text, place = place, language = "de", settle = settle).texts["close"]
+        assertEquals("Schließen", close("{}"))
+        assertEquals("Fermer", close("{}") { language = "fr" })
+        assertEquals("Tutup", close("""{"language":"id"}""") { language = "fr" })
+        assertEquals("Schließen", close("""{"language":"auto"}""") { language = "fr" }, "auto is the app's own again")
+        assertEquals("Fermer", close("""{"language":"id"}""") { locked { language = "fr" } })
+        val shop = """{"places":{"shop":{"language":"ja"}}}"""
+        assertEquals(listOf("Schließen", "閉じる"), listOf(close(shop), close(shop, "shop")))
+        assertEquals(listOf("language: expected a language such as id or pt-BR"), AdRules.check("""{"language":"English"}"""))
+        assertEquals(listOf("texts.button: expected a text, or one per language such as { \"en\": \"Open\" }"), AdRules.check("""{"texts":{"button":{"french":"Jouer"}}}"""))
+    }
+
+    @Test
+    fun theLabelCannotBeEmptied() {
+        val texts = plan("""{"texts":{"label":" ","close":"","heading":""}}""", language = "id").texts
+        assertEquals("Iklan", texts["label"])
+        assertEquals("Tutup", texts["close"])
+        assertEquals("", texts["heading"])
+    }
+
     // Cards and groups
 
     @Test

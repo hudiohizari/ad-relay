@@ -79,6 +79,58 @@ private val BY_LANGUAGE: Map<String, Map<String, String>> = mapOf(
         label = "Ad", button = "Open", watch = "Watch", wait = "Reward in", earned = "Reward earned", reward = "reward",
         close = "Close", closeIn = "Can be closed in {seconds}", why = "Shown because of your country", report = "Report this ad",
     ),
+    "id" to texts(
+        label = "Iklan", button = "Buka", watch = "Tonton", wait = "Hadiah dalam", earned = "Hadiah didapat", reward = "hadiah",
+        close = "Tutup", closeIn = "Bisa ditutup dalam {seconds} detik", why = "Ditampilkan sesuai negaramu", report = "Laporkan iklan ini",
+    ),
+    "es" to texts(
+        label = "Anuncio", button = "Abrir", watch = "Ver", wait = "Recompensa en", earned = "Recompensa conseguida", reward = "recompensa",
+        close = "Cerrar", closeIn = "Se puede cerrar en {seconds}", why = "Se muestra según tu país", report = "Denunciar este anuncio",
+    ),
+    "pt" to texts(
+        label = "Anúncio", button = "Abrir", watch = "Assistir", wait = "Recompensa em", earned = "Recompensa recebida", reward = "recompensa",
+        close = "Fechar", closeIn = "Pode ser fechado em {seconds}", why = "Exibido por causa do seu país", report = "Denunciar este anúncio",
+    ),
+    "fr" to texts(
+        label = "Publicité", button = "Ouvrir", watch = "Regarder", wait = "Récompense dans", earned = "Récompense obtenue", reward = "récompense",
+        close = "Fermer", closeIn = "Fermeture possible dans {seconds}", why = "Affichée en fonction de votre pays", report = "Signaler cette publicité",
+    ),
+    "de" to texts(
+        label = "Anzeige", button = "Öffnen", watch = "Ansehen", wait = "Belohnung in", earned = "Belohnung erhalten", reward = "Belohnung",
+        close = "Schließen", closeIn = "Schließen möglich in {seconds}", why = "Für dein Land ausgewählt", report = "Diese Anzeige melden",
+    ),
+    "it" to texts(
+        label = "Pubblicità", button = "Apri", watch = "Guarda", wait = "Premio tra", earned = "Premio ottenuto", reward = "premio",
+        close = "Chiudi", closeIn = "Si può chiudere tra {seconds}", why = "Mostrata in base al tuo Paese", report = "Segnala questa pubblicità",
+    ),
+    "ru" to texts(
+        label = "Реклама", button = "Открыть", watch = "Смотреть", wait = "Награда через", earned = "Награда получена", reward = "награда",
+        close = "Закрыть", closeIn = "Можно закрыть через {seconds}", why = "Показано с учётом вашей страны", report = "Пожаловаться на рекламу",
+    ),
+    "nl" to texts(
+        label = "Advertentie", button = "Openen", watch = "Bekijken", wait = "Beloning over", earned = "Beloning verdiend", reward = "beloning",
+        close = "Sluiten", closeIn = "Kan worden gesloten over {seconds}", why = "Weergegeven vanwege je land", report = "Deze advertentie melden",
+    ),
+    "tr" to texts(
+        label = "Reklam", button = "Aç", watch = "İzle", wait = "Ödüle kalan", earned = "Ödül kazanıldı", reward = "ödül",
+        close = "Kapat", closeIn = "{seconds} saniye sonra kapatılabilir", why = "Bulunduğun ülke nedeniyle gösteriliyor", report = "Bu reklamı bildir",
+    ),
+    "pl" to texts(
+        label = "Reklama", button = "Otwórz", watch = "Obejrzyj", wait = "Nagroda za", earned = "Nagroda zdobyta", reward = "nagroda",
+        close = "Zamknij", closeIn = "Można zamknąć za {seconds}", why = "Wyświetlane ze względu na Twój kraj", report = "Zgłoś tę reklamę",
+    ),
+    "ja" to texts(
+        label = "広告", button = "開く", watch = "見る", wait = "報酬まで", earned = "報酬を獲得しました", reward = "報酬",
+        close = "閉じる", closeIn = "あと{seconds}秒で閉じられます", why = "お住まいの国に応じて表示しています", report = "この広告を報告",
+    ),
+    "ko" to texts(
+        label = "광고", button = "열기", watch = "보기", wait = "보상까지", earned = "보상을 받았어요", reward = "보상",
+        close = "닫기", closeIn = "{seconds}초 후에 닫을 수 있어요", why = "이용 중인 국가에 따라 표시돼요", report = "이 광고 신고",
+    ),
+    "zh" to texts(
+        label = "广告", button = "打开", watch = "观看", wait = "奖励倒计时", earned = "已获得奖励", reward = "奖励",
+        close = "关闭", closeIn = "{seconds} 秒后可关闭", why = "根据你所在的国家或地区展示", report = "举报此广告",
+    ),
 )
 
 /** The languages with built-in texts. Any other gets English, until the game or the rules give it texts. */
