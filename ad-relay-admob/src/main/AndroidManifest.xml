@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- Phones with a forced dark mode would otherwise repaint the ads. -->
+        <activity
+            android:name="com.google.android.libraries.ads.mobile.sdk.common.AdActivity"
+            android:theme="@style/AdRelayAdMob"
+            tools:replace="android:theme" />
+    </application>
+
+</manifest>
