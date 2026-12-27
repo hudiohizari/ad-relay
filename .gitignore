@@ -4,6 +4,7 @@
 build/
 local.properties
 *.iml
+xcuserdata/
 .DS_Store
 
 # Private notes from the design
