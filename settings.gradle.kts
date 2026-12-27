@@ -34,3 +34,5 @@ dependencyResolutionManagement {
         }
     }
 }
+
+include(":ad-relay-core")
