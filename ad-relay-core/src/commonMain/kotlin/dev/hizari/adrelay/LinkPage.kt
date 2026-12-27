@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -240,7 +242,8 @@ private fun BoxScope.MissingParts(session: PageSession) {
 private fun AskSheet(session: PageSession) {
     val colors = session.look.colors
     val texts = session.texts
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .55f)).semantics { contentDescription = texts.close }.clickable(null, null) { session.answerAsk() }, Alignment.BottomCenter) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .55f)).semantics { contentDescription = texts.close }.clickable(null, null) { session.answerAsk() }
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)), Alignment.BottomCenter) {
         Column(
             Modifier.widthIn(max = 640.dp).fillMaxWidth().background(colors.solidCard, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 .pointerInput(Unit) { detectTapGestures {} }.windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(20.dp),
