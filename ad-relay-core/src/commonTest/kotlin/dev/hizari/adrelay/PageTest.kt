@@ -90,6 +90,65 @@ class PageTest {
         assertEquals(1, rig.host.links.size)
     }
 
+    private fun Rig.onScreen(page: PageSession, ms: Long) = repeat((ms / 100).toInt()) {
+        host.advance(100)
+        page.count()
+    }
+
+    @Test
+    fun theTimeAtALinkCountsForTheRewardWhichIsGivenOnTheWayBack() {
+        val rig = Rig(rules = listOf(links))
+        val show = rig.rewarded()
+        val page = rig.host.pages.single()
+        page.resumed()
+        rig.onScreen(page, 1_000)
+        page.tapped(page.cards[0])
+        rig.onScreen(page, 200)
+        rig.host.advance(2_000)
+        page.resumed()
+        page.count()
+        assertEquals(2, page.secondsLeft)
+        assertTrue(show.log.isEmpty(), "a tap alone earns nothing")
+
+        page.tapped(page.cards[1])
+        rig.host.advance(60_000)
+        assertTrue(show.log.isEmpty())
+        page.resumed()
+        page.count()
+        assertEquals(listOf("reward"), show.log)
+    }
+
+    @Test
+    fun anyOtherTimeAwayDoesNotCount() {
+        val rig = Rig(rules = listOf(links))
+        rig.rewarded()
+        val page = rig.host.pages.single()
+        page.resumed()
+        rig.onScreen(page, 1_000)
+        rig.host.advance(60_000)
+        page.resumed()
+        page.count()
+        assertEquals(4, page.secondsLeft, "left without a tap")
+
+        page.tapped(page.cards[0])
+        rig.onScreen(page, 2_500)
+        rig.host.advance(60_000)
+        page.resumed()
+        page.count()
+        assertEquals(2, page.secondsLeft, "the link did not open, and the player left later")
+
+        page.close()
+        rig.interstitial()
+        val afterRound = rig.host.pages.last()
+        afterRound.resumed()
+        rig.onScreen(afterRound, 1_000)
+        afterRound.tapped(afterRound.cards[0])
+        rig.host.advance(60_000)
+        afterRound.resumed()
+        afterRound.count()
+        assertEquals(4, afterRound.secondsLeft, "only a reward page counts it")
+    }
+
     @Test
     fun theGameCanOpenTheLinkItself() {
         val rig = Rig(rules = listOf(links))

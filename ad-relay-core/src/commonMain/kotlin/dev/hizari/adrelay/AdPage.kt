@@ -115,7 +115,7 @@ internal class PageSession(
 
     private val total = (if (type == AdType.Rewarded) plan.times.rewardAfter else plan.times.closeAfter).inWholeMilliseconds
 
-    /** Time on screen. While the page is away or a sheet covers it, it stands still. */
+    /** Time on screen, and on a reward page also at a link. Otherwise it stands still while the page is away or a sheet covers it. */
     private var elapsed by mutableLongStateOf(0L)
     private val timeLeft get() = (total - elapsed).coerceAtLeast(0)
     val totalSeconds get() = seconds(total)
@@ -144,6 +144,8 @@ internal class PageSession(
     private var events: AdEvents? = null
     private var wasOpened = false
     private var toldEarned = false
+    private var countedTo = 0L
+    private var linkOpenedAt: Long? = null
 
     override fun show(screen: Screen, events: AdEvents) {
         this.events = events
@@ -157,6 +159,21 @@ internal class PageSession(
         events?.showed()
         cards.forEachIndexed { index, card -> track("link_shown", card, index) }
         tick(0)
+    }
+
+    /** The page is in front, for the first time or again. The time at a link of a reward page counts, any other time away does not. */
+    fun resumed() {
+        opened()
+        val wasAtLink = linkOpenedAt?.let { countedTo - it <= LEAVES_WITHIN_MS } ?: false
+        if (!wasAtLink) countedTo = now()
+        linkOpenedAt = null
+    }
+
+    /** Counts the time since the last call. */
+    fun count() {
+        val now = now()
+        tick(now - countedTo)
+        countedTo = now
     }
 
     fun tick(ms: Long) {
@@ -186,6 +203,7 @@ internal class PageSession(
     fun tapped(card: AdCard) {
         if (over || elapsed < NO_TAP_MS) return
         track("link_click", card, cards.indexOf(card))
+        if (type == AdType.Rewarded) linkOpenedAt = now()
         val open = plan.settings.openLink ?: host::openLink
         open(card.url)
     }
@@ -235,6 +253,9 @@ internal class PageSession(
     private companion object {
         /** A tap meant for the game must not open a link. */
         const val NO_TAP_MS = 1_000L
+
+        /** Who leaves later than this after a tap did not leave for the link: it did not open. */
+        const val LEAVES_WITHIN_MS = 2_000L
         const val PARTS_AFTER_MS = 1_000L
         const val ENTER_MS = 300L
 

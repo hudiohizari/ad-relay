@@ -297,7 +297,7 @@ language that changes.
 | `look.close.side`, `look.label.corner` | `start`, `end`. `topStart`, `topEnd`, `bottomStart`, `bottomEnd` |
 | `look.opens` | `button`, or `card` for the whole card |
 | `times.closeAfter` | Until a page after a round can be closed, 0 to 15 seconds |
-| `times.rewardAfter` | Until a link page gives its reward, 0 to 30 seconds |
+| `times.rewardAfter` | Until a link page gives its reward, 0 to 30 seconds. Time spent at a tapped link counts too |
 | `times.interstitialWait`, `rewardedWait` | The longest a player waits for an ad, over all networks, 1 to 30 seconds |
 | `times.retryAfter`, `keepFor` | Pause after a network had no ad, and how long a late ad is kept, in seconds |
 

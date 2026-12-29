@@ -63,18 +63,15 @@ import kotlinx.coroutines.delay
 
 internal val LocalAdFonts = staticCompositionLocalOf { AdFonts() }
 
-/** The page of link cards. Its time runs only while it is [visible]. */
+/** The page of link cards. Its time runs while it is [visible], see [PageSession.resumed] for the time away. */
 @Composable
 internal fun LinkPage(session: PageSession, visible: Boolean) {
     LaunchedEffect(session, visible) {
         if (!visible) return@LaunchedEffect
-        session.opened()
-        var last = session.now()
+        session.resumed()
         while (!session.over) {
             delay(TICK_MS)
-            val now = session.now()
-            session.tick(now - last)
-            last = now
+            session.count()
         }
     }
     val plan = session.plan
