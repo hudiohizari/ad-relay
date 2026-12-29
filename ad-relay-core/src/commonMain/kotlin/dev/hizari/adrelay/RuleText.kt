@@ -77,6 +77,7 @@ private val OPTIONS: Map<String, Reader> = buildMap {
     put("look.opens", oneOf<Opens>())
     put("look.motion", YES_NO)
     for (name in listOf("closeAfter", "rewardAfter", "interstitialWait", "rewardedWait", "retryAfter", "keepFor")) put("times.$name", SECONDS)
+    for (name in listOf("closeOnTap", "rewardOnTap")) put("times.$name", YES_NO)
     for (name in BUILT_IN_TEXTS.keys) put("texts.$name", WORDS)
     put("language", Reader("a language such as id or pt-BR") { it.string?.takeIf(::isTag) })
     put("audience.maxRating", Reader("one of ${Rating.entries.joinToString()}") { json -> Rating.entries.find { it.name == json.string } })

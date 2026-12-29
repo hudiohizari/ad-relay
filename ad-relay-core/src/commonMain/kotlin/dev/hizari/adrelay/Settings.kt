@@ -212,6 +212,18 @@ public class TimeOptions internal constructor(values: MutableMap<String, Any>) :
     /** Until the reward of a card page is earned: 0 to 30 seconds, and 30 when not set. */
     public var rewardAfter: Duration? by option()
 
+    /**
+     * A tap on a link ends the wait of [closeAfter], so that the player can close the page on coming back. Off when not set, and always off
+     * for a video and for a child.
+     */
+    public var closeOnTap: Boolean? by option()
+
+    /**
+     * A tap on a link gives the reward at once, without the wait of [rewardAfter]. Off when not set, and always off for a child. It pays for
+     * a tap, which shops and ad networks often forbid: Amazon does, and AdMob may close the account of an app that does.
+     */
+    public var rewardOnTap: Boolean? by option()
+
     /** The longest a player waits for an ad, over all sources: 1 to 30 seconds. */
     public var interstitialWait: Duration? by option()
     public var rewardedWait: Duration? by option()

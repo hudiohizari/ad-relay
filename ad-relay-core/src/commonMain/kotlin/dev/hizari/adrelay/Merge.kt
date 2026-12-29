@@ -33,6 +33,8 @@ public class PageLook internal constructor(
 internal class Times(
     val closeAfter: Duration,
     val rewardAfter: Duration,
+    val closeOnTap: Boolean,
+    val rewardOnTap: Boolean,
     val interstitialWait: Duration,
     val rewardedWait: Duration,
     val retryAfter: Duration,
@@ -189,6 +191,8 @@ internal class Merge(private val defaults: RuleText, private val texts: List<Rul
         return Times(
             closeAfter = of("closeAfter", 5.seconds, Duration.ZERO..(if (child) 5.seconds else 15.seconds)),
             rewardAfter = of("rewardAfter", 30.seconds, Duration.ZERO..30.seconds),
+            closeOnTap = !child && values.strongest<Boolean>("times.closeOnTap") ?: false,
+            rewardOnTap = !child && values.strongest<Boolean>("times.rewardOnTap") ?: false,
             interstitialWait = of("interstitialWait", 15.seconds, 1.seconds..30.seconds),
             rewardedWait = of("rewardedWait", 20.seconds, 1.seconds..30.seconds),
             retryAfter = of("retryAfter", 30.seconds, 1.seconds..3600.seconds),

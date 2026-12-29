@@ -150,6 +150,72 @@ class PageTest {
     }
 
     @Test
+    fun aTapGivesTheRewardAtOnceOnlyWhenTheGameAsksForIt() {
+        val rig = Rig(rules = listOf(links, """{"times":{"rewardOnTap":true}}"""))
+        val show = rig.rewarded()
+        rig.host.pages.single().apply {
+            tick(999)
+            tapped(cards[0])
+            assertTrue(show.log.isEmpty() && !earned, "a tap in the first second was meant for the game")
+            tick(1)
+            tapped(cards[0])
+            assertTrue(earned)
+            tapped(cards[1])
+            tick(30_000)
+            assertEquals(listOf("reward"), show.log, "once")
+            assertEquals(2, rig.host.links.size)
+            close()
+        }
+        assertEquals(0, rig.count("ad_closed_early"))
+
+        val waits = rig.rewarded()
+        rig.host.pages.last().tick(30_000)
+        assertEquals(listOf("reward"), waits.log, "without a tap, by waiting")
+
+        val usual = Rig(rules = listOf(links, """{"times":{"closeOnTap":true}}"""))
+        val none = usual.rewarded()
+        usual.host.pages.single().apply { tick(1_000); tapped(cards[0]) }
+        assertTrue(none.log.isEmpty(), "the other option is not for a reward page")
+    }
+
+    @Test
+    fun aTapLetsThePageAfterARoundBeClosedOnlyWhenTheGameAsksForIt() {
+        val rig = Rig(rules = listOf(links, """{"times":{"closeOnTap":true}}"""))
+        val show = rig.interstitial()
+        rig.host.pages.single().apply {
+            tick(1_000)
+            assertFalse(canClose)
+            tapped(cards[0])
+            assertTrue(canClose)
+            assertFalse(over, "the player closes it")
+            close()
+        }
+        assertEquals(listOf("Shown", "next"), show.log)
+
+        val usual = Rig(rules = listOf(links, """{"times":{"rewardOnTap":true}}"""))
+        usual.interstitial()
+        usual.host.pages.single().apply { tick(1_000); tapped(cards[0]); assertFalse(canClose, "the other option is not for this page") }
+    }
+
+    @Test
+    fun aGameThatClosesThePageAsItOpensTheLinkStillGivesTheReward() {
+        val rig = Rig(rules = listOf(links, """{"times":{"rewardOnTap":true}}"""))
+        rig.ads.configure { openLink = { rig.host.pages.single().close() } }
+        val show = rig.rewarded()
+        rig.host.pages.single().apply { tick(1_000); tapped(cards[0]) }
+        assertEquals(listOf("reward", "Shown"), show.log)
+    }
+
+    @Test
+    fun aTapOnAVideoEndsNoWait() {
+        val video = """{"interstitial":["links"],"times":{"closeOnTap":true},"cards":{"g":[{"title":"V","url":"https://youtu.be/x"}]}}"""
+        val rig = Rig(rules = listOf(video))
+        rig.interstitial()
+        rig.host.pages.single().apply { tick(1_000); tapped(cards.single()); assertFalse(canClose) }
+        assertEquals(1, rig.host.links.size)
+    }
+
+    @Test
     fun theGameCanOpenTheLinkItself() {
         val rig = Rig(rules = listOf(links))
         val opened = mutableListOf<String>()

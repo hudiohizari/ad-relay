@@ -111,6 +111,18 @@ class RulesTest {
     }
 
     @Test
+    fun aTapEndsNoWaitUnlessItIsSetAndNeverForAChild() {
+        fun Times.taps() = closeOnTap to rewardOnTap
+        assertEquals(false to false, plan("{}").times.taps())
+        assertEquals(true to false, plan("{}") { times.closeOnTap = true }.times.taps())
+        val both = """{"times":{"closeOnTap":true,"rewardOnTap":true}}"""
+        assertEquals(true to true, plan(both).times.taps())
+        assertEquals(false to false, plan(both) { audience = Audience(Age.Child) }.times.taps())
+        assertEquals(true to false, plan(both) { locked { times.rewardOnTap = false } }.times.taps())
+        assertEquals(listOf("times.rewardOnTap: expected true or false"), AdRules.check("""{"times":{"rewardOnTap":1}}"""))
+    }
+
+    @Test
     fun numbersOutsideTheirLimitsBecomeTheNearestAllowedOne() {
         val high = plan("""{"times":{"closeAfter":99,"rewardAfter":99,"interstitialWait":99,"rewardedWait":99,"retryAfter":99999,"keepFor":99999},"look":{"layout":{"perPage":99},"text":{"scale":9}}}""")
         assertEquals(listOf(15, 30, 30, 30, 3600, 3300), high.times.run { listOf(closeAfter, rewardAfter, interstitialWait, rewardedWait, retryAfter, keepFor) }.map { it.inWholeSeconds.toInt() })
@@ -395,7 +407,7 @@ class RulesTest {
             "texts":{"label":"Ad","heading":"Hello","note":"","button":{"en":"Open","id":"Buka"},"watch":"Watch","wait":"Reward in","earned":"Reward earned","reward":"reward",
               "close":"Close","closeIn":"Can be closed in {seconds}","why":"Shown because of your country","report":"Report this ad"},
             "language":"id","audience":{"maxRating":"T"},
-            "times":{"closeAfter":5,"rewardAfter":5,"interstitialWait":15,"rewardedWait":20,"retryAfter":30,"keepFor":3300},
+            "times":{"closeAfter":5,"rewardAfter":5,"closeOnTap":true,"rewardOnTap":true,"interstitialWait":15,"rewardedWait":20,"retryAfter":30,"keepFor":3300},
             "places":{"song_end":{"interstitial":["links"],"times":{"closeAfter":3}}}}"""
     }
 }

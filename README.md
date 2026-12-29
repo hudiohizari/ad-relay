@@ -281,7 +281,7 @@ language that changes.
     "opens": "button",
     "motion": true
   },
-  "times": { "closeAfter": 5, "rewardAfter": 30, "interstitialWait": 15, "rewardedWait": 20, "retryAfter": 30, "keepFor": 3300 },
+  "times": { "closeAfter": 5, "rewardAfter": 30, "closeOnTap": false, "rewardOnTap": false, "interstitialWait": 15, "rewardedWait": 20, "retryAfter": 30, "keepFor": 3300 },
   "audience": { "maxRating": "PG" },
   "places": { "round_end": { "times": { "closeAfter": 3 } } }
 }
@@ -298,6 +298,8 @@ language that changes.
 | `look.opens` | `button`, or `card` for the whole card |
 | `times.closeAfter` | Until a page after a round can be closed, 0 to 15 seconds. 5 by default |
 | `times.rewardAfter` | Until a link page gives its reward, 0 to 30 seconds. 30 by default. Time spent at a tapped link counts too |
+| `times.closeOnTap` | `true`: a tap on a link ends the wait of `closeAfter`, so the page can be closed on coming back. Not for a video |
+| `times.rewardOnTap` | `true`: a tap on a link gives the reward at once. [Read this first](#paying-for-a-tap) |
 | `times.interstitialWait`, `rewardedWait` | The longest a player waits for an ad, over all networks, 1 to 30 seconds |
 | `times.retryAfter`, `keepFor` | Pause after a network had no ad, and how long a late ad is kept, in seconds |
 
@@ -405,6 +407,18 @@ App stores, video sites and shops ask for these, so they also hold for a page of
 
 Whether a link may be used in an ad is still up to its shop or programme. Affiliate programmes often limit pop-ups and rewards, so read their terms.
 
+### Paying for a tap
+
+`rewardOnTap` pays players for tapping a link, and `closeOnTap` does so with a shorter wait. Both are off until you turn them on, for all places or for one.
+Before you do:
+
+- **Affiliate links:** Amazon forbids any reward for using its links, and other programmes may too.
+- **AdMob:** Google ads may not be in an app that rewards players for clicking on ads. Google does not say whether your own link cards count, and it can
+  close your account.
+- **App stores:** paying for installs can count as manipulating them.
+
+Without `rewardOnTap`, a player who visits a link still loses no time: it counts towards the reward. After a round, the countdown stands still meanwhile.
+
 ## Consent and children
 
 - `ad-relay-admob` brings Google's consent form and opens it where the law asks for it. Other networks wait for its first answer, and
@@ -412,8 +426,8 @@ Whether a link may be used in an ad is still up to its shop or programme. Affili
 - Only that form can tell. With `admob` switched off or not in the rules nobody asks, so leave Yandex out of the order for countries that need consent.
 - `onConsent` runs when the form was answered, was not needed or could not be loaded, and after each change. Read the answer itself from Google's
   `ConsentInformation`.
-- `Audience(age = Age.Child)` allows only networks marked for children, cards of kind `game`, one card per page, closing after 5 seconds, and
-  ads rated G. Without an age, nothing about it is sent.
+- `Audience(age = Age.Child)` allows only networks marked for children, cards of kind `game`, one card per page, closing after 5 seconds, no
+  `closeOnTap` or `rewardOnTap`, and ads rated G. Without an age, nothing about it is sent.
 
 ## Events
 

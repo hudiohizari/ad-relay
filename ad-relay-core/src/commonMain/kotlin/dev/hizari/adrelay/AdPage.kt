@@ -115,6 +115,8 @@ internal class PageSession(
 
     private val total = (if (type == AdType.Rewarded) plan.times.rewardAfter else plan.times.closeAfter).inWholeMilliseconds
 
+    private val tapEndsWait = if (type == AdType.Rewarded) plan.times.rewardOnTap else plan.times.closeOnTap
+
     /** Time on screen, and on a reward page also at a link. Otherwise it stands still while the page is away or a sheet covers it. */
     private var elapsed by mutableLongStateOf(0L)
     private val timeLeft get() = (total - elapsed).coerceAtLeast(0)
@@ -204,6 +206,8 @@ internal class PageSession(
         if (over || elapsed < NO_TAP_MS) return
         track("link_click", card, cards.indexOf(card))
         if (type == AdType.Rewarded) linkOpenedAt = now()
+        // Video sites forbid paying for a view, and a page that closes sooner is a payment too.
+        if (tapEndsWait && card.kind != CardKind.Video) tick(timeLeft)
         val open = plan.settings.openLink ?: host::openLink
         open(card.url)
     }
