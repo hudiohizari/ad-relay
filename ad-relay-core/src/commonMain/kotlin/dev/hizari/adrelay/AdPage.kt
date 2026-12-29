@@ -170,8 +170,11 @@ internal class PageSession(
     fun resumed() {
         opened()
         val wasAtLink = linkOpenedAt?.let { countedTo - it <= LEAVES_WITHIN_MS } ?: false
-        if (!wasAtLink) countedTo = now()
         linkOpenedAt = null
+        if (!wasAtLink || type != AdType.Rewarded) countedTo = now()
+        if (!wasAtLink || !plan.times.closeOnReturn) return
+        count()
+        if (!waits) close()
     }
 
     /** Counts the time since the last call. */
@@ -208,7 +211,7 @@ internal class PageSession(
     fun tapped(card: AdCard) {
         if (over || elapsed < NO_TAP_MS) return
         track("link_click", card, cards.indexOf(card))
-        if (type == AdType.Rewarded) linkOpenedAt = now()
+        linkOpenedAt = now()
         // Video sites forbid paying for a view, and a page that closes sooner is a payment too.
         if (tapEndsWait && card.kind != CardKind.Video) tick(timeLeft)
         val open = plan.settings.openLink ?: host::openLink

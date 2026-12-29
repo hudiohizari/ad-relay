@@ -224,6 +224,12 @@ public class TimeOptions internal constructor(values: MutableMap<String, Any>) :
      */
     public var rewardOnTap: Boolean? by option()
 
+    /**
+     * The page closes by itself as the player comes back from a link, once nothing is waited for any more: after a tap that ended the wait, or
+     * when the time was up. Off when not set: the player closes it.
+     */
+    public var closeOnReturn: Boolean? by option()
+
     /** The longest a player waits for an ad, over all sources: 1 to 30 seconds. */
     public var interstitialWait: Duration? by option()
     public var rewardedWait: Duration? by option()

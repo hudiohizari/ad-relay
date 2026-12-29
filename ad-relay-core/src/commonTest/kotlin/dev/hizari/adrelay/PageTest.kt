@@ -207,6 +207,31 @@ class PageTest {
     }
 
     @Test
+    fun thePageClosesByItselfOnTheWayBackFromALinkOnlyWhenTheGameAsksForIt() {
+        fun back(times: String, type: AdType, awayMs: Long = 100, tap: Boolean = true): Pair<PageSession, List<String>> {
+            val rig = Rig(rules = listOf(links, """{"times":{$times}}"""))
+            val show = if (type == AdType.Rewarded) rig.rewarded() else rig.interstitial()
+            val page = rig.host.pages.single()
+            page.resumed()
+            rig.onScreen(page, 1_000)
+            if (tap) page.tapped(page.cards[0])
+            assertFalse(page.over, "not before the player is back")
+            rig.host.advance(awayMs)
+            page.resumed()
+            return page to show.log
+        }
+        val taps = """"closeOnTap":true,"rewardOnTap":true"""
+        assertEquals(listOf("Shown", "next"), back("""$taps,"closeOnReturn":true""", AdType.Interstitial).second)
+        assertEquals(listOf("reward", "Shown"), back("""$taps,"closeOnReturn":true""", AdType.Rewarded).second)
+        for (type in AdType.entries) {
+            assertFalse(back(taps, type).first.over, "$type: not asked for")
+            assertFalse(back("""$taps,"closeOnReturn":true""", type, tap = false).first.over, "$type: back from elsewhere")
+            assertFalse(back(""""closeOnReturn":true""", type).first.over, "$type: still waiting")
+        }
+        assertEquals(listOf("reward", "Shown"), back(""""closeOnReturn":true""", AdType.Rewarded, awayMs = 29_000).second, "earned at the link")
+    }
+
+    @Test
     fun aTapOnAVideoEndsNoWait() {
         val video = """{"interstitial":["links"],"times":{"closeOnTap":true},"cards":{"g":[{"title":"V","url":"https://youtu.be/x"}]}}"""
         val rig = Rig(rules = listOf(video))

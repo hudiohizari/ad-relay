@@ -281,7 +281,7 @@ language that changes.
     "opens": "button",
     "motion": true
   },
-  "times": { "closeAfter": 5, "rewardAfter": 30, "closeOnTap": false, "rewardOnTap": false, "interstitialWait": 15, "rewardedWait": 20, "retryAfter": 30, "keepFor": 3300 },
+  "times": { "closeAfter": 5, "rewardAfter": 30, "closeOnTap": false, "rewardOnTap": false, "closeOnReturn": false, "interstitialWait": 15, "rewardedWait": 20, "retryAfter": 30, "keepFor": 3300 },
   "audience": { "maxRating": "PG" },
   "places": { "round_end": { "times": { "closeAfter": 3 } } }
 }
@@ -300,6 +300,7 @@ language that changes.
 | `times.rewardAfter` | Until a link page gives its reward, 0 to 30 seconds. 30 by default. Time spent at a tapped link counts too |
 | `times.closeOnTap` | `true`: a tap on a link ends the wait of `closeAfter`, so the page can be closed on coming back. Not for a video |
 | `times.rewardOnTap` | `true`: a tap on a link gives the reward at once. [Read this first](#paying-for-a-tap) |
+| `times.closeOnReturn` | `true`: the page closes by itself as the player comes back from a link, once its wait is over or a tap ended it |
 | `times.interstitialWait`, `rewardedWait` | The longest a player waits for an ad, over all networks, 1 to 30 seconds |
 | `times.retryAfter`, `keepFor` | Pause after a network had no ad, and how long a late ad is kept, in seconds |
 

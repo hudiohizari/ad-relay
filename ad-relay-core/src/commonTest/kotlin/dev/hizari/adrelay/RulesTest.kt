@@ -407,7 +407,7 @@ class RulesTest {
             "texts":{"label":"Ad","heading":"Hello","note":"","button":{"en":"Open","id":"Buka"},"watch":"Watch","wait":"Reward in","earned":"Reward earned","reward":"reward",
               "close":"Close","closeIn":"Can be closed in {seconds}","why":"Shown because of your country","report":"Report this ad"},
             "language":"id","audience":{"maxRating":"T"},
-            "times":{"closeAfter":5,"rewardAfter":5,"closeOnTap":true,"rewardOnTap":true,"interstitialWait":15,"rewardedWait":20,"retryAfter":30,"keepFor":3300},
+            "times":{"closeAfter":5,"rewardAfter":5,"closeOnTap":true,"rewardOnTap":true,"closeOnReturn":true,"interstitialWait":15,"rewardedWait":20,"retryAfter":30,"keepFor":3300},
             "places":{"song_end":{"interstitial":["links"],"times":{"closeAfter":3}}}}"""
     }
 }

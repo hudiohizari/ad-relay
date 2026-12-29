@@ -20,6 +20,6 @@ class ReadmeTest {
     @Test
     fun theReadmeNamesEveryTextAndTime() {
         for (name in BUILT_IN_TEXTS.keys) assertTrue("`$name`" in readme, name)
-        for (name in listOf("closeAfter", "rewardAfter", "closeOnTap", "rewardOnTap", "interstitialWait", "rewardedWait", "retryAfter", "keepFor")) assertTrue("$name`" in readme, name)
+        for (name in listOf("closeAfter", "rewardAfter", "closeOnTap", "rewardOnTap", "closeOnReturn", "interstitialWait", "rewardedWait", "retryAfter", "keepFor")) assertTrue("$name`" in readme, name)
     }
 }
