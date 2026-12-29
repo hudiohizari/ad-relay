@@ -17,7 +17,7 @@ first one has no ad, the next one is asked. When a network limits your account o
 
 | | |
 |---|---|
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Android | 7.0 and up |
 | iOS | 15.3 and up, tested on the simulator |
 | Ad types | Interstitial and rewarded |
@@ -45,9 +45,9 @@ dependencyResolutionManagement {
 
 // build.gradle.kts
 dependencies {
-    implementation("dev.hizari:ad-relay-core:0.1.0")   // rules and link cards
-    implementation("dev.hizari:ad-relay-admob:0.1.0")  // Android only, if you want AdMob
-    implementation("dev.hizari:ad-relay-yandex:0.1.0") // Android only, if you want Yandex Ads
+    implementation("dev.hizari:ad-relay-core:0.2.0")   // rules and link cards
+    implementation("dev.hizari:ad-relay-admob:0.2.0")  // Android only, if you want AdMob
+    implementation("dev.hizari:ad-relay-yandex:0.2.0") // Android only, if you want Yandex Ads
 }
 ```
 
@@ -120,7 +120,7 @@ Use test ids while you build: `AdMob.TEST_APP_ID`, `AdMob.TEST_INTERSTITIAL`, `A
 
 The rules, the link cards and every call below are the same. The networks are two Swift files, because their SDKs come as Swift packages.
 
-1. Hand the core on to Swift: `api("dev.hizari:ad-relay-core:0.1.0")` in `commonMain`, and `export("dev.hizari:ad-relay-core:0.1.0")` in the
+1. Hand the core on to Swift: `api("dev.hizari:ad-relay-core:0.2.0")` in `commonMain`, and `export("dev.hizari:ad-relay-core:0.2.0")` in the
    `framework { }` block of your iOS targets.
 2. Copy [AdMob.swift](ios/AdMob.swift) and [Yandex.swift](ios/Yandex.swift), or the one you want, into your app. If your framework is not called
    `Shared`, change the name in the import.
