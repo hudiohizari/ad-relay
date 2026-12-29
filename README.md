@@ -303,6 +303,8 @@ language that changes.
 | `times.interstitialWait`, `rewardedWait` | The longest a player waits for an ad, over all networks, 1 to 30 seconds |
 | `times.retryAfter`, `keepFor` | Pause after a network had no ad, and how long a late ad is kept, in seconds |
 
+The screen stays on while a link page counts down.
+
 `"auto"` gives a value back to the built-in one, in everything but `texts`.
 
 For skins, set `look.name = "cafe"` in code. `"looks": { "cafe": { "colors": { "page": "#F4EBDD" } } }` then changes that skin alone.

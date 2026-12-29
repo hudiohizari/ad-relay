@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -83,7 +84,8 @@ internal fun LinkPage(session: PageSession, visible: Boolean) {
             LocalAdFonts provides fonts,
             LocalDensity provides Density(density.density, density.fontScale * session.look.textScale),
         ) {
-            Box(Modifier.fillMaxSize()) {
+            // Nobody touches the phone during a long wait, and a locked one would stop the time.
+            Box(Modifier.fillMaxSize().then(if (session.waits) Modifier.keepScreenOn() else Modifier)) {
                 Background(session)
                 val own = plan.code<@Composable (AdPage) -> Unit>("page")
                 if (own != null) own(session) else UsualPage(session)

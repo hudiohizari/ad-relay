@@ -127,6 +127,9 @@ internal class PageSession(
     override val canClose by derivedStateOf { type == AdType.Rewarded || timeLeft == 0L }
     override val earned by derivedStateOf { type == AdType.Rewarded && timeLeft == 0L }
 
+    /** Something is still counted down. */
+    val waits by derivedStateOf { timeLeft > 0 }
+
     /** The sheet behind the ad label is open. */
     var asking by mutableStateOf(false)
         private set

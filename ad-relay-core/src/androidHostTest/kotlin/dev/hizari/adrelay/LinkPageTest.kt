@@ -1,6 +1,8 @@
 package dev.hizari.adrelay
 
 import android.graphics.Bitmap
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.width
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -169,6 +172,18 @@ class LinkPageTest {
         pass(30_000)
         compose.onNodeWithText("Reward earned").assertIsDisplayed()
         save("reward")
+    }
+
+    @Test
+    fun theScreenStaysOnOnlyWhileThePlayerWaits() {
+        fun View.staysOn(): Boolean = keepScreenOn || this is ViewGroup && (0 until childCount).any { getChildAt(it).staysOn() }
+        for ((type, wait) in listOf(AdType.Interstitial to 5_000L, AdType.Rewarded to 30_000L)) {
+            open(type = type)
+            pass(wait - 100)
+            assertTrue(compose.activity.window.decorView.staysOn(), "$type")
+            pass(100)
+            assertFalse(compose.activity.window.decorView.staysOn(), "$type")
+        }
     }
 
     @Test
