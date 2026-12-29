@@ -188,7 +188,7 @@ internal class Merge(private val defaults: RuleText, private val texts: List<Rul
         fun of(name: String, builtIn: Duration, limits: ClosedRange<Duration>) = (values.strongest<Duration>("times.$name") ?: builtIn).coerceIn(limits)
         return Times(
             closeAfter = of("closeAfter", 5.seconds, Duration.ZERO..(if (child) 5.seconds else 15.seconds)),
-            rewardAfter = of("rewardAfter", 5.seconds, Duration.ZERO..30.seconds),
+            rewardAfter = of("rewardAfter", 30.seconds, Duration.ZERO..30.seconds),
             interstitialWait = of("interstitialWait", 15.seconds, 1.seconds..30.seconds),
             rewardedWait = of("rewardedWait", 20.seconds, 1.seconds..30.seconds),
             retryAfter = of("retryAfter", 30.seconds, 1.seconds..3600.seconds),

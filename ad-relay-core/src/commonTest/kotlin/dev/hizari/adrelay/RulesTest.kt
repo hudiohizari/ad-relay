@@ -105,6 +105,12 @@ class RulesTest {
     }
 
     @Test
+    fun aRoundWaitsFiveSecondsAndARewardThirtyWhenNothingIsSet() {
+        val times = plan("{}").times
+        assertEquals(5.seconds to 30.seconds, times.closeAfter to times.rewardAfter)
+    }
+
+    @Test
     fun numbersOutsideTheirLimitsBecomeTheNearestAllowedOne() {
         val high = plan("""{"times":{"closeAfter":99,"rewardAfter":99,"interstitialWait":99,"rewardedWait":99,"retryAfter":99999,"keepFor":99999},"look":{"layout":{"perPage":99},"text":{"scale":9}}}""")
         assertEquals(listOf(15, 30, 30, 30, 3600, 3300), high.times.run { listOf(closeAfter, rewardAfter, interstitialWait, rewardedWait, retryAfter, keepFor) }.map { it.inWholeSeconds.toInt() })

@@ -49,7 +49,7 @@ class PageTest {
         val show = rig.rewarded()
         rig.host.pages.single().apply {
             assertTrue(canClose)
-            tick(4_999)
+            tick(29_999)
             assertTrue(show.log.isEmpty())
             tick(1)
             assertTrue(earned)
@@ -107,7 +107,7 @@ class PageTest {
         rig.host.advance(2_000)
         page.resumed()
         page.count()
-        assertEquals(2, page.secondsLeft)
+        assertEquals(27, page.secondsLeft)
         assertTrue(show.log.isEmpty(), "a tap alone earns nothing")
 
         page.tapped(page.cards[1])
@@ -128,14 +128,14 @@ class PageTest {
         rig.host.advance(60_000)
         page.resumed()
         page.count()
-        assertEquals(4, page.secondsLeft, "left without a tap")
+        assertEquals(29, page.secondsLeft, "left without a tap")
 
         page.tapped(page.cards[0])
         rig.onScreen(page, 2_500)
         rig.host.advance(60_000)
         page.resumed()
         page.count()
-        assertEquals(2, page.secondsLeft, "the link did not open, and the player left later")
+        assertEquals(27, page.secondsLeft, "the link did not open, and the player left later")
 
         page.close()
         rig.interstitial()

@@ -206,10 +206,10 @@ public class TextSizeOptions internal constructor(values: MutableMap<String, Any
 public enum class Opens { Button, Card }
 
 public class TimeOptions internal constructor(values: MutableMap<String, Any>) : AdOptions(values, "times.") {
-    /** Until a page after a round can be closed: 0 to 15 seconds, at most 5 for a child. */
+    /** Until a page after a round can be closed: 0 to 15 seconds and 5 when not set, at most 5 for a child. */
     public var closeAfter: Duration? by option()
 
-    /** Until the reward of a card page is earned: 0 to 30 seconds. */
+    /** Until the reward of a card page is earned: 0 to 30 seconds, and 30 when not set. */
     public var rewardAfter: Duration? by option()
 
     /** The longest a player waits for an ad, over all sources: 1 to 30 seconds. */

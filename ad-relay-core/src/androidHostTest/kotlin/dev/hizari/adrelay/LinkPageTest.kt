@@ -166,7 +166,7 @@ class LinkPageTest {
         compose.onNodeWithText("Reward in").assertIsDisplayed()
         compose.onAllNodesWithText("How to win the last level").assertCountEquals(0)
         save("reward-counting")
-        pass(5_000)
+        pass(30_000)
         compose.onNodeWithText("Reward earned").assertIsDisplayed()
         save("reward")
     }
@@ -202,12 +202,13 @@ class LinkPageTest {
             {"id":"g","title":"Buku tulis","url":"https://shopee.co.id/g","image":"https://e.example/g"}]}}"""
         val cafe = """{"look":{"colors":{"page":"#F4EBDD","card":"#FFFDF8","button":"#B4472E"},"card":{"shape":"square","border":1},"button":{"shape":"rounded"},"picture":{"edge":"full"},
             "layout":{"kind":"list"}},"texts":{"heading":"More to play"}}"""
+        val times = """{"times":{"rewardAfter":5}}"""
         open(cards) { loadPicture = ::drawing }
         save("readme-1")
-        open(cards, night, type = AdType.Rewarded) { loadPicture = ::drawing }
+        open(cards, times, night, type = AdType.Rewarded) { loadPicture = ::drawing }
         pass(2_000)
         save("readme-2")
-        open(shop, """{"look":{"card":{"shape":"rounded"}}}""", type = AdType.Rewarded, language = "id") { loadPicture = ::drawing }
+        open(shop, times, """{"look":{"card":{"shape":"rounded"}}}""", type = AdType.Rewarded, language = "id") { loadPicture = ::drawing }
         pass(5_000)
         save("readme-3")
         open(cards, cafe) { loadPicture = ::drawing }
@@ -326,7 +327,7 @@ class LinkPageTest {
                 if (box.top < close.bottom) assertTrue(label.right < box.left && box.right < close.left, what)
                 assertNotCut(middle, what, whole = language !in setOf("ja", "ko", "zh"))
                 save("language/$size-${type.key}-$language-$part")
-                pass(5_000)
+                pass(30_000)
             }
         }
     }

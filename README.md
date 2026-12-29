@@ -281,7 +281,7 @@ language that changes.
     "opens": "button",
     "motion": true
   },
-  "times": { "closeAfter": 5, "rewardAfter": 5, "interstitialWait": 15, "rewardedWait": 20, "retryAfter": 30, "keepFor": 3300 },
+  "times": { "closeAfter": 5, "rewardAfter": 30, "interstitialWait": 15, "rewardedWait": 20, "retryAfter": 30, "keepFor": 3300 },
   "audience": { "maxRating": "PG" },
   "places": { "round_end": { "times": { "closeAfter": 3 } } }
 }
@@ -296,8 +296,8 @@ language that changes.
 | `look.layout.kind` | `auto`, `list`, `grid` |
 | `look.close.side`, `look.label.corner` | `start`, `end`. `topStart`, `topEnd`, `bottomStart`, `bottomEnd` |
 | `look.opens` | `button`, or `card` for the whole card |
-| `times.closeAfter` | Until a page after a round can be closed, 0 to 15 seconds |
-| `times.rewardAfter` | Until a link page gives its reward, 0 to 30 seconds. Time spent at a tapped link counts too |
+| `times.closeAfter` | Until a page after a round can be closed, 0 to 15 seconds. 5 by default |
+| `times.rewardAfter` | Until a link page gives its reward, 0 to 30 seconds. 30 by default. Time spent at a tapped link counts too |
 | `times.interstitialWait`, `rewardedWait` | The longest a player waits for an ad, over all networks, 1 to 30 seconds |
 | `times.retryAfter`, `keepFor` | Pause after a network had no ad, and how long a late ad is kept, in seconds |
 
