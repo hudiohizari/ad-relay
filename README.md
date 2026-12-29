@@ -412,7 +412,17 @@ Whether a link may be used in an ad is still up to its shop or programme. Affili
 ### Paying for a tap
 
 `rewardOnTap` pays players for tapping a link, and `closeOnTap` does so with a shorter wait. Both are off until you turn them on, for all places or for one.
-Before you do:
+They only work on your own link cards:
+
+| What the player taps | `rewardOnTap` | `closeOnTap` |
+|---|---|---|
+| Game, shop or other link | Gives the reward at once. A link the library does not know needs a `kind` to be on a reward page at all | The page can be closed on coming back |
+| Video | Never on a reward page | Opens, and the wait goes on |
+| AdMob or Yandex ad | Not possible | Not possible |
+
+AdMob and Yandex draw and time their own ads, and say themselves when a reward is earned. This library cannot shorten that.
+
+Before you turn them on:
 
 - **Affiliate links:** Amazon forbids any reward for using its links, and other programmes may too.
 - **AdMob:** Google ads may not be in an app that rewards players for clicking on ads. Google does not say whether your own link cards count, and it can
